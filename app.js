@@ -5,7 +5,8 @@ const COMMENTS=["아직 퍼렁별인이시군요…","케론별 인사부터 시
 const show=id=>{["home","quiz","result"].forEach(s=>$("#"+s).classList.toggle("hidden",s!==id));if(id==="home")loadBoard()};
 const fmtT=ms=>{const s=ms/1000;return s<60?s.toFixed(1)+"초":Math.floor(s/60)+"분 "+(s%60).toFixed(1).padStart(4,"0")+"초"};
 function boardHTML(top,me){if(!top.length)return `<p class="hint">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>`;return `<ol class="lb">${top.map((e,k)=>`<li class="${me&&e.id===me?"me":""}"><span class="rk">${["🥇","🥈","🥉"][k]||k+1}</span><span class="nm">${esc(e.n)}</span><span class="sc">${e.s}점</span><span class="tm">${fmtT(e.t)}</span></li>`).join("")}</ol>`}
-function loadBoard(me,sel){const el=$(sel||"#board");if(!el)return;fetch("/api/scores"+(me?"?t="+Date.now():""),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{el.innerHTML=boardHTML(d.top||[],me)}).catch(()=>{el.innerHTML=`<p class="hint">랭킹을 불러오지 못했어요</p>`})}
+function blurHTML(top){if(!top.length)return boardHTML(top);const f=top[0];const rows=top.map((e,k)=>k===0?`<li><span class="rk">🥇</span><span class="nm blur" aria-hidden="true">케로로상사</span><span class="sc">${e.s}점</span><span class="tm">${fmtT(e.t)}</span></li>`:`<li class="blurrow" aria-hidden="true"><span class="rk">${["🥇","🥈","🥉"][k]||k+1}</span><span class="nm">???????</span><span class="sc">?점</span><span class="tm">??.?초</span></li>`).join("");return `<div class="lbblur"><ol class="lb">${rows}</ol><p class="lockcap">🔒 풀고 나서 내 순위 확인하기</p></div>`}
+function loadBoard(me,sel){const el=$(sel||"#board");if(!el)return;fetch("/api/scores"+(me?"?t="+Date.now():""),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{el.innerHTML=(!sel&&!me)?blurHTML(d.top||[]):boardHTML(d.top||[],me)}).catch(()=>{el.innerHTML=`<p class="hint">랭킹을 불러오지 못했어요</p>`})}
 loadBoard();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)};
@@ -44,13 +45,13 @@ function result(){if(eventBlocked())return;kqStat("p");$("#pfill").style.width="
  let h=`<div class="big">${score} / 10</div><p class="center">${msg}</p>`;
  if(mode==="event"){h+=pass?`<div class="cert"><p class="center"><b>🎉 합격! 이벤트 응모 자격 획득</b></p><input id="nick" maxlength="40" placeholder="닉네임 또는 인스타 @아이디"><button class="btn alt" id="mk">인증코드 받기</button><div id="certout"></div></div>`:`<p class="center">5개 이상 맞혀야 응모할 수 있어요. 다시 도전!</p>`}
  const el=Math.round(tEnd-t0);
- h+=`<div class="reg"><p class="center"><b>🏆 랭킹 등록</b> · ${score}점 · ${fmtT(el)}</p><input id="lbnick" maxlength="12" placeholder="익명 닉네임 (12자까지)" autocomplete="off"><button class="btn alt" id="lbgo">기록 등록하기</button><div id="lbout"></div></div>`;
+ h+=`<div class="reg"><p class="center"><b>🏆 랭킹 등록</b> · ${score}점 · ${fmtT(el)}</p><input id="lbnick" maxlength="12" placeholder="익명 닉네임 (12자까지)" autocomplete="off"><button class="btn alt" id="lbgo">기록 등록하기</button><div id="lbout"></div><div id="resboard"><p class="hint">랭킹 불러오는 중…</p></div></div>`;
  h+=`<button class="btn" id="share">🔗 결과 공유 (복사)</button><button class="btn ghost" id="again">처음으로</button>`;
  if(mode==="practice"||!pass)h+=`<h3>문제 리뷰</h3>`+review();else h+=`<details><summary>문제 리뷰 보기</summary>${review()}</details>`;
- R.innerHTML=h;$("#again").onclick=()=>show("home");$("#share").onclick=()=>copy(shareText());
+ R.innerHTML=h;loadBoard(null,"#resboard");$("#again").onclick=()=>show("home");$("#share").onclick=()=>copy(shareText());
  $("#lbgo").onclick=async()=>{const n=$("#lbnick").value.trim();if(!n)return toast("닉네임을 입력해 주세요");if(el<10000)return toast("너무 빨라요! 기록은 10초 이상만 등록돼요");const b=$("#lbgo");b.disabled=true;b.textContent="등록 중…";
   try{const r=await fetch("/api/scores",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nick:n,score,ms:el})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"등록에 실패했어요");
-   $("#lbnick").disabled=true;b.remove();$("#lbout").innerHTML=`<p class="center rankmsg">🎉 <b>${esc(d.entry.n)}</b>님은 전체 <b>${d.total}</b>명 중 <b>${d.rank}위</b>!</p><div id="myboard"></div>`;loadBoard(d.entry.id,"#myboard")}
+   $("#lbnick").disabled=true;b.remove();$("#lbout").innerHTML=`<p class="center rankmsg">🎉 <b>${esc(d.entry.n)}</b>님은 전체 <b>${d.total}</b>명 중 <b>${d.rank}위</b>!</p><div id="myboard"></div>`;$("#resboard")&&$("#resboard").remove();loadBoard(d.entry.id,"#myboard")}
   catch(e){b.disabled=false;b.textContent="기록 등록하기";toast(e.message||"등록에 실패했어요")}};
  if($("#mk"))$("#mk").onclick=async()=>{const n=$("#nick").value.trim();if(!n)return toast("닉네임을 입력해 주세요");const ts=new Date();const tss=ts.toISOString();
   const code=(await hash(`${n}|${score}|${tss}|keroro`)).slice(0,8).toUpperCase();const kst=ts.toLocaleString("ko-KR",{timeZone:"Asia/Seoul"});
