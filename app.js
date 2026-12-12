@@ -46,7 +46,7 @@ function result(){if(eventBlocked())return;kqStat("p");$("#pfill").style.width="
  if(mode==="event"){h+=pass?`<div class="cert"><p class="center"><b>🎉 합격! 이벤트 응모 자격 획득</b></p><input id="nick" maxlength="40" placeholder="닉네임 또는 인스타 @아이디"><button class="btn alt" id="mk">인증코드 받기</button><div id="certout"></div></div>`:`<p class="center">5개 이상 맞혀야 응모할 수 있어요. 다시 도전!</p>`}
  const el=Math.round(tEnd-t0);
  h+=`<div class="reg"><p class="center"><b>🏆 랭킹 등록</b> · ${score}점 · ${fmtT(el)}</p><input id="lbnick" maxlength="12" placeholder="익명 닉네임 (12자까지)" autocomplete="off"><button class="btn alt" id="lbgo">기록 등록하기</button><div id="lbout"></div><div id="resboard"><p class="hint">랭킹 불러오는 중…</p></div></div>`;
- h+=`<button class="btn" id="share">🔗 결과 공유 (복사)</button><button class="btn ghost" id="again">처음으로</button>`;
+ h+=`<button class="btn" id="share">🔗 결과 공유 (복사)</button><div class="ig-follow"><p>케로로 신상·테스트 소식은</p><a class="btn ig" href="https://www.instagram.com/463simroro/" target="_blank" rel="noopener noreferrer">인스타 @463simroro 팔로우 ↗</a></div><button class="btn ghost" id="again">처음으로</button>`;
  if(mode==="practice"||!pass)h+=`<h3>문제 리뷰</h3>`+review();else h+=`<details><summary>문제 리뷰 보기</summary>${review()}</details>`;
  R.innerHTML=h;loadBoard(null,"#resboard");$("#again").onclick=()=>show("home");$("#share").onclick=()=>copy(shareText());
  $("#lbgo").onclick=async()=>{const n=$("#lbnick").value.trim();if(!n)return toast("닉네임을 입력해 주세요");if(el<10000)return toast("너무 빨라요! 기록은 10초 이상만 등록돼요");const b=$("#lbgo");b.disabled=true;b.textContent="등록 중…";
