@@ -30,4 +30,22 @@
 </section>
 <section id="result" class="card hidden"></section>
 </main>
-<script src="app.js"></script></body></html>
+<script src="app.js"></script><!--tr-widget-->
+<style>
+#trw{position:fixed;top:10px;right:10px;z-index:99999;font:600 12px/1 -apple-system,"Pretendard",sans-serif}
+#trw button{border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#2b4a1e;box-shadow:0 2px 10px rgba(0,0,0,.15);padding:8px 11px;cursor:pointer;font:inherit}
+#trw .m{display:none;margin-top:6px;background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.18);overflow:hidden}
+#trw.o .m{display:block}
+#trw .m button{display:block;width:100%;border-radius:0;box-shadow:none;background:#fff;text-align:left;padding:10px 16px}
+#trw .m button:hover{background:#eef7e0}
+body{top:0!important}.skiptranslate iframe,.goog-te-banner-frame{display:none!important}#goog-gt-tt,.goog-tooltip{display:none!important}
+</style>
+<div id="trw" class="notranslate" translate="no"><button type="button" id="trb" aria-label="Language">🌐 Language</button><div class="m"><button data-l="ko">한국어</button><button data-l="en">English</button><button data-l="ja">日本語</button><button data-l="zh-CN">中文</button></div></div><div id="gt_el" style="display:none"></div>
+<script>(function(){var m=document.cookie.match(/googtrans=\/ko\/([\w-]+)/),cur=m?m[1]:'ko',w=document.getElementById('trw');
+document.getElementById('trb').onclick=function(){w.classList.toggle('o')};
+w.querySelectorAll('.m button').forEach(function(b){b.onclick=function(){var l=b.dataset.l,h=location.hostname;
+if(l==='ko'){['','.'+h].forEach(function(d){document.cookie='googtrans=;path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT'+(d?';domain='+d:'')})}else{document.cookie='googtrans=/ko/'+l+';path=/'}
+location.reload()}});
+if(cur!=='ko'){window.googleTranslateElementInit=function(){new google.translate.TranslateElement({pageLanguage:'ko',includedLanguages:'en,ja,zh-CN',autoDisplay:false},'gt_el')};var s=document.createElement('script');s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';document.head.appendChild(s)}})();</script>
+<!--/tr-widget-->
+</body></html>
